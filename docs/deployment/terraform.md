@@ -9,8 +9,8 @@ The Terraform template provisions the Azure resources used by this solution, inc
 | `main.tf` | Defines the Azure resources and their relationships. |
 | `variables.tf` | Declares configurable input values. |
 | `provider.tf` | Configures the Terraform providers. |
-| `terraform.tfvars` | Supplies deployment-specific values. |
-| `outputs.tf` | Exposes created resource values. |
+| `terraform.tfvars` | A deployment-specific file you create locally; it is not included in the repository. |
+| `output.tf` | Exposes created resource values. |
 
 ## Deployment Flow
 
@@ -24,7 +24,7 @@ flowchart TD
 ```
 
 !!! warning "Review deployment values"
-    Update `terraform.tfvars` with environment-specific values before running Terraform. Review the plan before applying changes.
+    Create `terraform.tfvars` with environment-specific values before running Terraform. This historical template grants broad roles, puts service keys in app settings and Terraform state, and has not been validated with the current function code. Review and remediate it, protect state, and test in a nonproduction subscription before applying.
 
 ```sh
 cd terraform-infrastructure

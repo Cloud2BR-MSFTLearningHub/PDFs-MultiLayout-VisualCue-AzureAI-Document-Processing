@@ -18,15 +18,14 @@ Templates structure:
 ├────── main.tf
 ├────── variables.tf
 ├────── provider.tf
-├────── terraform.tfvars
-├────── outputs.tf
+├────── output.tf
 ```
 
 - main.tf `(Main Terraform configuration file)`: This file contains the core infrastructure code. It defines the resources you want to create, such as virtual machines, networks, and storage. It's the primary file where you describe your infrastructure in a declarative manner.
 - variables.tf `(Variable definitions)`: This file is used to define variables that can be used throughout your Terraform configuration. By using variables, you can make your configuration more flexible and reusable. For example, you can define variables for resource names, sizes, and other parameters that might change between environments.
 - provider.tf `(Provider configurations)`: Providers are plugins that Terraform uses to interact with cloud providers, SaaS providers, and other APIs. This file specifies which providers (e.g., AWS, Azure, Google Cloud) you are using and any necessary configuration for them, such as authentication details.
-- terraform.tfvars `(Variable values)`: This file contains the actual values for the variables defined in `variables.tf`. By separating variable definitions and values, you can easily switch between different sets of values for different environments (e.g., development, staging, production) without changing the main configuration files.
-- outputs.tf `(Output values)`: This file defines the output values that Terraform should return after applying the configuration. Outputs are useful for displaying information about the resources created, such as IP addresses, resource IDs, and other important details. They can also be used as inputs for other Terraform configurations or scripts.
+- terraform.tfvars `(Variable values)`: Create this deployment-specific file locally using the variables declared in `variables.tf`; it is not included in the repository. Do not commit secrets.
+- output.tf `(Output values)`: Defines values returned after applying the configuration.
 
 ## How to execute it 
 
@@ -40,7 +39,7 @@ graph TD;
 ```
 
 !!! warning "Review deployment values"
-  Update `terraform.tfvars` with environment-specific values before running the following commands. Review the plan before applying changes.
+  Create `terraform.tfvars` with environment-specific values before running the following commands. This historical template grants broad roles, stores service keys in app settings and Terraform state, and has not been validated with the current function code. Review and remediate it, protect state, and test in a nonproduction subscription before applying.
 
 1. **Login to Azure**: This command logs you into your Azure account. It opens a browser window where you can enter your Azure credentials. Once logged in, you can manage your Azure resources from the command line.
 

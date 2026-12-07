@@ -34,25 +34,25 @@ flowchart LR
 > **Note: Landing zone**
 > A landing zone is a general `cloud framework that sets up the core structure for all workloads`. Each use case, such as an app, data pipeline, or API, builds on this framework using the same environments (Dev → Test → UAT → Prod) and CI/CD pipelines to move code safely into production. It is general by design, but applied per use case.
 
-> This solution is designed to be flexible and robust, supporting multiple versions of PDF documents with varying layouts, including those that use visual selection cues such as gray fills, hand-drawn Xs, checkmarks, or circles. By building on the [PDFs-Layouts-Processing-Fapp-DocIntelligence](https://github.com/MicrosoftCloudEssentials-LearningHub/PDFs-Layouts-Processing-Fapp-DocIntelligence) repository, modular approach aiming to:
+> This historical prototype explores document layout extraction and AI-assisted analysis. It builds on the [PDFs-Layouts-Processing-Fapp-DocIntelligence](https://github.com/Cloud2BR-MSFTLearningHub/PDFs-Layouts-Processing-Fapp-DocIntelligence) example and aims to:
 
 - Table structure and text are extracted using Azure Document Intelligence (Layout model).
-- Visual selection cues are detected using Azure AI Vision or image preprocessing.
-- Visual indicators are mapped to structured data, returning only the selected values in a clean JSON format.
+- Explore additional image analysis and mapping visual indicators to structured data.
 - Advanced semantic understanding is provided by Azure OpenAI to analyze document content and context.
-- Multiple file formats are supported, including PDFs and various image formats.
-- The logic is abstracted to support multiple layout variations, so the system adapts easily to new document formats and selection styles.
+- Explore handling different document layouts and formats; each target format and selection style requires validation.
 
 > **Warning: Demo scope**
 > This example uses public networking and is intended for demonstration purposes only. Review [Important Considerations for Production Environment](#important-considerations-for-production-environment) before adapting it. The guidance is based on personal experience; for official support, use [Microsoft Sales and Support](https://support.microsoft.com/contactus?ContactUsExperienceEntryPointAssetId=S.HP.SMC-HOME).
+
+> **Warning: Prototype requires remediation**
+> The current Vision call passes its arguments in the wrong order and does not implement the visual-cue mapping described above. Vision, LLM, and Cosmos DB failures can be logged while processing continues, and Cosmos storage is optional and uses an account key. Full extracted results are logged. Do not use sensitive documents or assume reliable extraction, persistence, or retries until the code is corrected and tested end to end. The sample uses the older `azure-ai-formrecognizer` SDK; see the [v4 SDK guidance](https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/versioning/sdk-overview-v4-0?view=doc-intel-4.0.0) for new development.
 
 <details markdown="1">
 <summary><b>List of References</b> (Click to expand)</summary>
 
 - [Power Apps pricing](https://www.microsoft.com/en-us/power-platform/products/power-apps/)
-- [Create a Fabric data agent (preview)](https://learn.microsoft.com/en-us/fabric/data-science/how-to-create-data-agent) `enables users to interact with data stored in lakehouses, warehouses, Power BI semantic models, and KQL databases using natural language queries`. Key prerequisites include having a paid Fabric capacity, enabling specific tenant settings, and ensuring data sources are accessible.
-  - To create a data agent, users navigate to their workspace, select the data agent option, and configure it by adding `up to five data sources`. Users can ask questions in plain English, and the system translates these into structured queries (SQL, DAX, KQL) to retrieve data. The document outlines the process for creating, configuring, and sharing the data agent, including providing instructions and example queries to enhance performance.
-  - The data agent operates under the user’s Microsoft Entra ID permissions, ensuring secure access to data. `It does not support complex reasoning or advanced analytics, focusing instead on retrieving structured data based on user queries`. Users can publish their data agent for colleagues to use after testing its performance. We can extend this with [Extend your agent with Model Context Protocol](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agent-extend-action-mcp) allows users to connect to existing knowledge servers and data sources, providing access to resources, tools, and predefined prompts for specific tasks.
+- [Fabric data agent](https://learn.microsoft.com/en-us/fabric/data-science/concept-data-agent) is generally available and lets users ask natural-language questions about supported Fabric data. It requires a paid F2 or higher Fabric capacity or qualifying P1 or higher capacity, appropriate tenant settings, and access to the data sources. Review the current documentation for supported sources, limitations, and integration availability.
+  - Users can configure instructions and examples, test responses, and publish the agent. Queries respect the requesting user's permissions. See also [Model Context Protocol in Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agent-extend-action-mcp).
 
       <img width="1898" height="995" alt="image" src="https://github.com/user-attachments/assets/3845e948-71be-4ce2-9eb6-94e52e51acde" />
 
@@ -129,12 +129,7 @@ flowchart LR
 
 > `How can you extract layout, text, visual, and other elements` from `PDFs` stored in an Azure Storage Account, process them using Azure AI services, and `store the results` in Cosmos DB for `further analysis?` This solution is `designed to accelerate the process` of building your own implementation. Please `feel free to use any of the provided reference.` I'm happy to contribute. Once this solution is deployed:
 >
-> 1. Upload your documents: Just `drop your PDFs or images into an Azure Storage container`and the system takes over from there. 
-> 2. Automated intelligent processing: Behind the scenes, `Azure Functions orchestrates a powerful AI workflow`: 
->     - Document Intelligence pulls out tables, text, and form data
->     - AI Vision spots visual cues like checkmarks and highlights
->     - Azure OpenAI understands what the document actually means 
-> 3. Centralized information management: `All extracted data is stored in Cosmos DB`, organized and accessible. The system `adapts to differents document layouts without requiring custom code for each format.`
+> The intended flow is to upload documents to Blob Storage, analyze layouts with Document Intelligence, optionally enrich results with Vision and Azure OpenAI, and store results in Cosmos DB. These steps and their accuracy require remediation and validation for the chosen formats and layouts; storage and enrichment can fail independently.
 
 > **Note: Document Intelligence advantages**
 > For organizations handling large document volumes, Document Intelligence:
@@ -147,14 +142,8 @@ flowchart LR
   <img src="https://github.com/user-attachments/assets/322c8d9b-5ca3-4ba4-b0cd-ac14f198229e" alt="Centered Image" style="border: 2px solid #4CAF50; border-radius: 5px; padding: 5px;"/>
 </div>
 
-> **Note: Event Grid system topics**
-> Azure automatically creates and manages a system topic when a supported resource, such as a Storage Account or Key Vault, emits events. You only configure the event subscription.
->
-> - It emits predefined event types such as `Microsoft.Storage.BlobCreated`.
-> - You can attach handlers such as Azure Functions, Logic Apps, and webhooks.
-> - It supports serverless, event-driven processing without a separately managed topic.
->
-> For example, subscribe an Azure Function to `BlobCreated` on a Storage Account. When a blob is uploaded, Event Grid routes the event to the function.
+> **Note: Blob trigger and Event Grid**
+> This sample's blob trigger does not specify an Event Grid source. Azure Functions supports polling-based and event-based blob triggers; the event-based implementation requires configuration and is the only implementation supported by Flex Consumption. See [Blob storage trigger implementations](https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-storage-blob-trigger).
 
 <div align="center">
   <img src="https://github.com/user-attachments/assets/298ce8db-af28-487c-8126-9ba74986e8a5" alt="Centered Image" style="border: 2px solid #4CAF50; border-radius: 5px; padding: 5px;"/>
@@ -243,6 +232,7 @@ flowchart LR
 ## Function App Hosting Options 
 
 > In the context of Azure Function Apps, a `hosting option refers to the plan you choose to run your function app`. This choice affects how your function app is scaled, the resources available to each function app instance, and the support for advanced functionalities like virtual network connectivity and container support.
+> Check the current [hosting comparison](https://learn.microsoft.com/en-us/azure/azure-functions/functions-scale) for regional availability, limits, and retirement dates. Legacy Consumption does not support outbound VNet integration; new serverless applications should consider Flex Consumption.
 
 > **Tip: Hosting option terms**
 > - `Scale to Zero`: Whether the service can automatically scale to zero instances while idle.
@@ -273,7 +263,7 @@ flowchart LR
 |--------|-------------|
 | **Scale to Zero** | `Yes` |
 | **Scale Behavior** | `Event-driven` |
-| **Virtual Networking** | `Optional` |
+| **Virtual Networking** | `No outbound VNet integration` |
 | **Dedicated Compute & Reserved Cold Start** | `No` |
 | **Max Scale Out (Instances)** | `200` |
 | **Example AI Use Cases** | `Lightweight AI APIs`, `scheduled AI tasks`, `low-traffic AI event processing`. Great for sentiment analysis, simple image recognition, and batch ML tasks. |
@@ -313,7 +303,7 @@ flowchart LR
 
 | Feature | Description |
 |--------|-------------|
-| **Scale to Zero** | `No` |
+| **Scale to Zero** | `Yes, when minimum replicas are zero` |
 | **Scale Behavior** | `Containerized microservices environment` |
 | **Virtual Networking** | `Yes` |
 | **Dedicated Compute & Reserved Cold Start** | `Yes` |
@@ -327,8 +317,8 @@ flowchart LR
 > **Warning: Environment variable names**
 > Every environment variable name must match between the Terraform deployment configuration in `main.tf` and Function App settings. Mismatches cause runtime failures when the application accesses Azure resources.
 
-> **Note: Managed identity and RBAC**
-> This example uses a system-assigned managed identity for role-based access control (RBAC).
+> **Note: Authentication and RBAC**
+> The template creates a system-assigned identity, but the sample uses keys or connection strings for its service clients, including Cosmos DB. Review the broad Terraform role assignments and prefer least privilege and managed identity where supported.
 
 - Under `Settings`, go to `Environment variables`. And `+ Add` the following variables. For example:
 
@@ -351,7 +341,6 @@ flowchart LR
 - `FUNCTIONS_EXTENSION_VERSION`: `~4` 🡢 `Review the existence of this, if not create it`
 - `WEBSITE_RUN_FROM_PACKAGE`: `1` 🡢 `Review the existence of this, if not create it`
 - `FUNCTIONS_WORKER_RUNTIME`: `python` 🡢 `Review the existence of this, if not create it`
-- `FUNCTIONS_NODE_BLOCK_ON_ENTRY_POINT_ERROR`: `true` (This setting ensures that all entry point errors are visible in your application insights logs) 🡢 `Review the existence of this, if not create it`
 - `COSMOS_DB_ENDPOINT`: Your Cosmos DB account endpoint 🡢 `Review the existence of this, if not create it`
     
 <details markdown="1">
@@ -366,7 +355,7 @@ flowchart LR
 - `APPLICATIONINSIGHTS_CONNECTION_STRING`: Your Application Insights connection string 🡢 `Review the existence of this, if not create it`
 - `VISION_API_ENDPOINT`: Your Azure AI Vision endpoint for visual cue detection 🡢 `Review the existence of this, if not create it`
 - `VISION_API_KEY`: Your Azure AI Vision API key 🡢 `Review the existence of this, if not create it`
-- `VISION_API_VERSION`: `2024-02-01` (Latest stable API version) 🡢 `Review the existence of this, if not create it`.  These values depend on the specific you choose and deploy
+- `VISION_API_VERSION`: Select a supported API version for the requested Vision features; validate it against the service documentation and sample code.
 - `AZURE_OPENAI_ENDPOINT`: Your Azure OpenAI service endpoint 🡢 `Review the existence of this, if not create it`
 - `AZURE_OPENAI_KEY`: Your Azure OpenAI API key 🡢 `Review the existence of this, if not create it`
 - `AZURE_OPENAI_API_VERSION`: e.g `2025-04-14`  🡢 `Review the existence of this, if not create it`. These values depend on the specific you choose and deploy
@@ -458,19 +447,17 @@ flowchart LR
   >    - Waits for the analysis to complete and retrieves the layout result.
   > 6. **Extract Layout Data**: Parses and structures the layout data from the analysis result.  
   >    - Extracts lines, tables, and selection marks from each page.  
-  >    - Identifies visual selection cues using AI Vision for enhanced form recognition.
+  >    - Extracts selection marks returned by Document Intelligence.
   >    - Logs styles (e.g., handwritten content) and organizes data into a structured dictionary.
-  > 7. **Enhance with AI Vision**: Analyzes visual elements for additional insights.
-  >    - Detects and processes visual selection cues that Document Intelligence might miss.
-  >    - Combines visual analysis with document structure understanding.
+  > 7. **Vision prototype**: The current Vision call has an argument-order defect and requires correction and format-specific testing. The sample does not currently map visual cues to selected values.
   > 8. **Apply LLM Analysis**: Uses Azure OpenAI for semantic understanding of document content.
   >    - Prepares structured content for the LLM with meaningful context.
   >    - Analyzes content relationships and extracts high-level insights.
   > 9. **Save Data to Cosmos DB**: Saves the structured layout data to Cosmos DB.  
   >    - Ensures the database (`DocumentAnalysisDB`) and container (`ProcessedDocuments`) exist or creates them.  
   >    - Prepares document for storage with metadata and timestamps.
-  >    - Inserts or updates the layout data using `upsert_item`.
-  > 10. **Logging (Process and Errors)**: Logs each step of the process, including success messages and detailed error handling for debugging and monitoring.
+  >    - Attempts to create an item when Cosmos settings are present; storage failures are caught and processing continues.
+  > 10. **Logging (Process and Errors)**: Logs processing steps and complete extracted results. Some enrichment and storage failures do not fail the invocation.
   >     - Uses structured logging for better traceability.
   >     - Includes processing time metrics for performance analysis.
   >     - Provides comprehensive error handling with meaningful diagnostics.
@@ -487,7 +474,7 @@ flowchart LR
     | --- | --- |
     | <img width="550" alt="image" src="https://github.com/user-attachments/assets/239516e0-a4b7-4e38-8c2b-9be12ebb00de"> | <img width="550" alt="image" src="https://github.com/user-attachments/assets/91bd6bd8-ec21-4e1a-ae86-df577d37bcbb">| 
 
-  - Since this function has already been tested, you can deploy your code to the function app in your subscription. If you want to test, you can use run your function locally for testing.
+  - After addressing the prototype warning, test the function locally and in a nonproduction Azure environment before deploying it. The following screenshots illustrate the deployment flow.
     - Click on the `Azure` icon.
     - Under `workspace`, click on the `Function App` icon.
     - Click on `Deploy to Azure`.
@@ -508,14 +495,14 @@ flowchart LR
 > Review the complete [Function App source code](https://github.com/Cloud2BR-MSFTLearningHub/PDFs-MultiLayout-VisualCue-AzureAI-Document-Processing/tree/main/src).
 
 > **Note: Role assignments**
-> Ensure all required roles are assigned to the Function App. This example uses its system-assigned identity to facilitate role assignment.
+> Review service authentication and assign only the required roles. The current sample uses service keys and the Terraform template grants broad roles.
 
 ## Test the solution
 
 > **Warning: Upload permissions**
 > The user or system identity that uploads PDFs needs the required Blob Storage permissions. In Azure portal, open **Access Control (IAM)**, select **Add role assignment**, and assign **Storage Blob Data Contributor** to the user or system identity.
 
-> Upload sample PDF invoices to the Blob container and verify that data is correctly ingested and stored in Cosmos DB.
+> After remediating the sample, upload synthetic PDFs to the Blob container and verify extraction, persistence, errors, retries, and duplicates in Cosmos DB.
 
 - Click on `Upload`, then select `Browse for files` and choose your PDF invoices to be stored in the blob container, which will trigger the function app to parse them.
 
