@@ -1,5 +1,5 @@
 # Sample values 
-subscription_id     = ""            # "your-subscription_id"
+subscription_id     = ""                                                # "your-subscription_id"
 resource_group_name = "RG-PDFLayoutVisualCue-ProcessDocIntelligencex11" # "your-resource-group-name"
 location            = "West US"                                         # "your-location"
 # Storage Account
@@ -35,7 +35,7 @@ environment = "dev"
 
 # Azure OpenAI Service
 openai_account_name = "openai-pdf-brownix11" # "your-openai-account-name"
-openai_location     = "eastus"              # Must be a region that supports OpenAI
+openai_location     = "eastus"               # Must be a region that supports OpenAI
 # Options e.g: eastus, westus, southcentralus, westeurope, northeurope
 
 # AI Studio Hub and Project

@@ -397,7 +397,7 @@ resource "azurerm_linux_function_app" "function_app" {
     # Azure AI Vision for visual cue detection and image analysis
     "VISION_API_ENDPOINT" = azurerm_cognitive_account.ai_vision.endpoint
     "VISION_API_KEY"      = azurerm_cognitive_account.ai_vision.primary_access_key
-    "VISION_API_VERSION"  = "2024-02-01"  # Latest stable API version
+    "VISION_API_VERSION"  = "2024-02-01" # Latest stable API version
 
     # === Azure OpenAI Configuration for LLM-Powered PDF Analysis ===
     # Main OpenAI service endpoint and authentication
@@ -537,7 +537,7 @@ resource "azurerm_cognitive_deployment" "text_embedding" {
   cognitive_account_id = azurerm_cognitive_account.openai.id
 
   model {
-    format  = "OpenAI"
+    format = "OpenAI"
     # Example: Use "text-embedding-3-large" as an embedding model
     # You can use one of the following models for text embedding:
     # - "text-embedding-3-small" (recommended for most use cases)
@@ -552,7 +552,7 @@ resource "azurerm_cognitive_deployment" "text_embedding" {
   }
 
   sku {
-    name     = "Standard"
+    name = "Standard"
     # Capacity is the number of 1,000 tokens per minute (TPM) units.
     # Allowed values depend on your Azure OpenAI quota and region.
     # Common values: 1, 2, 5, 10, 20, 40, 80, 160, etc.
